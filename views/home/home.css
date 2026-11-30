@@ -11,7 +11,7 @@
     box-sizing: border-box;
 
     background-color: #fff !important;
-    border: 1px solid #e2eaf7 !important;
+    border: 1px solid #DCE7F7 !important;
     border-radius: 18px !important;
     padding: 22px !important;
 }
@@ -36,14 +36,14 @@
     );
 
     border-radius: 20px;
-    border: 1px solid #E5EDFA;
+    border: 1px solid #DCE7F7;
 }
 
 /* 메인 제목 */
 .home-title {
     font-size: clamp(30px, 5vw, 48px);
     font-weight: 800;
-    color: #172F59;
+    color: #203858;
 
     margin: 0 0 12px;
     letter-spacing: -1.5px;
@@ -61,7 +61,7 @@
 /* 안내 문구 */
 .home-description {
     font-size: 15px;
-    color: #8290A5;
+    color: #64748B;
 
     margin: 0;
     line-height: 1.7;
@@ -87,7 +87,7 @@
 }
 
 .st-key-home_recent_items [data-testid="stCaptionContainer"] {
-    color: #8290A5;
+    color: #64748B;
     font-size: 14px;
 }
 
