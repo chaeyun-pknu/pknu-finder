@@ -15,7 +15,7 @@
 }
 
 .detail-value {
-    background: #F8FAFD;
+    background: #F4F7FB;
     border: 1px solid #DFE6F0;
     border-radius: 11px;
     color: #17243A;
@@ -27,7 +27,7 @@
 }
 
 .st-key-detail_photo_box {
-    background: #F3F7FF;
+    background: #F4F7FB;
     border: 2px dashed #AFC8F0;
     border-radius: 16px;
     min-height: 190px;
@@ -61,14 +61,14 @@
     display: inline-block;
     padding: 5px 10px;
     border-radius: 100px;
-    background: #EFF6FF;
-    color: #2563EB;
+    background: #F4F7FB;
+    color: #3168D5;
     border: 1px solid #D8E7FF;
     font-size: 13px;
 }
 
 .detail-description {
-    background: #F8FAFD;
+    background: #F4F7FB;
     border: 1px solid #DFE6F0;
     border-radius: 11px;
     min-height: 170px;
@@ -79,7 +79,7 @@
 }
 
 .st-key-detail_chat_area button {
-    background: #2563EB !important;
+    background: #3168D5 !important;
     border: none !important;
     border-radius: 12px !important;
     color: #FFFFFF !important;
@@ -89,6 +89,10 @@
 
 .st-key-detail_chat_area button:disabled {
     opacity: .45;
+}
+
+.st-key-detail_chat_area button:hover:not(:disabled) {
+    background: #4280E9 !important;
 }
 
 @media (max-width: 720px) {

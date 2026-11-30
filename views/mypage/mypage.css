@@ -24,7 +24,7 @@
     box-sizing: border-box;
 
     background-color: #FFFFFF !important;
-    border: 1px solid #E2EAF7 !important;
+    border: 1px solid #DCE7F7 !important;
     border-radius: 18px !important;
 
     padding: 22px !important;
@@ -57,7 +57,7 @@
 .mypage-name {
     font-size: 25px;
     font-weight: 750;
-    color: #17233F;
+    color: #203858;
     margin-top: 12px;
 
     overflow-wrap: anywhere;
@@ -65,7 +65,7 @@
 
 .mypage-email {
     font-size: 16px;
-    color: #75819A;
+    color: #64748B;
     margin-top: 5px;
 
     overflow-wrap: anywhere;
@@ -82,13 +82,13 @@
 }
 
 .mypage-stat-label {
-    color: #75819A;
+    color: #64748B;
     font-size: 14px;
     margin-bottom: 8px;
 }
 
 .mypage-stat-value {
-    color: #17233F;
+    color: #203858;
     font-size: 23px;
     font-weight: 750;
 
@@ -106,7 +106,7 @@
 }
 
 .st-key-mypage_page div.stButton > button[kind="secondary"] {
-    border-color: #DCE5F2;
+    border-color: #DCE7F7;
 }
 
 /* ========================================

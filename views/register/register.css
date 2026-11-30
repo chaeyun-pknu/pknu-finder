@@ -10,7 +10,7 @@
 /* 일반 입력창 */
 .st-key-register_page input:not([type="file"]),
 .st-key-register_page textarea {
-    background: #F8FAFD !important;
+    background: #F4F7FB !important;
     border: 1px solid #DFE6F0 !important;
     border-radius: 11px !important;
     color: #17243A !important;
@@ -18,8 +18,8 @@
 
 .st-key-register_page input:focus,
 .st-key-register_page textarea:focus {
-    border-color: #2563EB !important;
-    box-shadow: 0 0 0 2px rgba(37,99,235,0.12) !important;
+    border-color: #3168D5 !important;
+    box-shadow: 0 0 0 2px rgba(49,104,213,0.12) !important;
 }
 
 /* 입력 항목 라벨 */
@@ -41,24 +41,24 @@
 /* 사진 업로드 구역 */
 .st-key-register_uploader
 [data-testid="stFileUploaderDropzone"] {
-    background: #F3F7FF;
+    background: #F4F7FB;
     border: 2px dashed #AFC8F0;
     border-radius: 16px;
-    min-height: 190px;
+    min-height: 500px;
     cursor: pointer;
     transition: 0.2s ease;
 }
 
 .st-key-register_uploader
 [data-testid="stFileUploaderDropzone"]:hover {
-    border-color: #2563EB;
+    border-color: #3168D5;
     background: #EDF4FF;
 }
 
 .st-key-register_uploader
 [data-testid="stFileUploaderDropzone"] button {
     background: #FFFFFF;
-    color: #2563EB;
+    color: #3168D5;
     border: 1px solid #BDD0EE;
     border-radius: 9px;
 }
@@ -139,21 +139,21 @@
     min-height: 30px !important;
     padding: 4px 10px !important;
     border-radius: 100px !important;
-    background: #EFF6FF !important;
-    color: #2563EB !important;
+    background: #F4F7FB !important;
+    color: #3168D5 !important;
     border: 1px solid #D8E7FF !important;
     font-size: 13px !important;
     white-space: nowrap !important;
 }
 
 .st-key-register_tags button:hover {
-    background: #DBEAFE !important;
-    border-color: #93C5FD !important;
+    background: #E2EBFB !important;
+    border-color: #4280E9 !important;
 }
 
 /* 등록 버튼 */
 .st-key-register_submit button {
-    background: #2563EB !important;
+    background: #3168D5 !important;
     color: #FFFFFF !important;
     border: none !important;
     border-radius: 12px !important;
@@ -162,5 +162,5 @@
 }
 
 .st-key-register_submit button:hover {
-    background: #1D4ED8 !important;
+    background: #4280E9 !important;
 }
