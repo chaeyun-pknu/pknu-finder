@@ -29,7 +29,7 @@
     max-width: 200px;
     aspect-ratio: 1 / 1;
     margin: 0 auto 15px auto;
-    background: #F0F3F8;
+    background: #F4F7FB;
     border-radius: 12px;
 
     display: flex;
@@ -60,7 +60,7 @@
 .item-card-category-tag {
     display: inline-block;
     padding: 5px 10px;
-    background: #EDF3FC;
+    background: #E2EBFB;
     color: #47658D;
     border-radius: 8px;
     font-size: 12px;
@@ -90,7 +90,7 @@
 /* 장소 및 날짜 */
 .item-card-info {
     font-size: 13px;
-    color: #7B8798;
+    color: #64748B;
     margin-top: 7px;
     overflow-wrap: anywhere;
 }
@@ -101,33 +101,58 @@
     border-radius: 10px;
     font-weight: 600;
     min-height: 38px;
+    min-width: 0 !important;
+    padding: 6px 4px !important;
     transition: background-color 0.2s ease,
                 border-color 0.2s ease,
                 color 0.2s ease;
 }
 
+/* 버튼 내부 글자 크기 및 줄바꿈 조정 */
+[class*="item_card_"] div.stButton > button p {
+    font-size: 12px !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
+    line-height: 1.4;
+    text-align: center;
+}
+
 /* 상세보기 버튼 hover */
 [class*="detail_area_"] div.stButton > button:hover {
-    background-color: #DBEAFE !important;
-    border-color: #93C5FD !important;
+    background-color: #E2EBFB !important;
+    border-color: #4280E9 !important;
     color: #3168D5 !important;
 }
 
 /* 북마크 버튼 hover */
 [class*="bookmark_area_"] div.stButton > button:hover {
-    background-color: #FCE7F3 !important;
-    border-color: #F9A8D4 !important;
-    color: #BE185D !important;
+    background-color: #E2EBFB !important;
+    border-color: #4280E9 !important;
+    color: #3168D5 !important;
+}
+
+/* 북마크 등록 상태 */
+[class*="bookmark_area_active_"] div.stButton > button {
+    background-color: #E2EBFB !important;
+    border-color: #4280E9 !important;
+    color: #3168D5 !important;
+}
+
+/* 북마크 등록 상태 hover */
+[class*="bookmark_area_"] div.stButton > button:hover {
+    background-color: #C6D9F7 !important;
+    border-color: #3168D5 !important;
+    color: #3168D5 !important;
 }
 
 /* 게시글 페이지 이동 */
 [class*="st-key-item_pagination_"] {
-    border-top: 1px solid #E9EFF7;
+    border-top: 1px solid #DCE7F7;
     padding-top: 12px;
 }
 
 [class*="st-key-item_pagination_"] button[kind="primary"] {
-    background-color: #EAF2FF;
-    border-color: #9CBBEC;
-    color: #2455A0;
+    background-color: #E2EBFB;
+    border-color: #4280E9;
+    color: #3168D5;
 }

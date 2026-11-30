@@ -180,9 +180,12 @@ def render_item_card(
 
         if show_bookmark_button:
             with bookmark_col:
-                with st.container(key=f"{key_prefix}_bookmark_area_{item_id}"):
+                bookmark_state = "active" if is_bookmarked else "inactive"
+                with st.container(
+                    key=f"{key_prefix}_bookmark_area_{bookmark_state}_{item_id}"
+                    ):
                     button_label = (
-                        "❤️ 북마크 해제"
+                        "💙 북마크 해제"
                         if is_bookmarked
                         else "🤍 북마크"
                     )
