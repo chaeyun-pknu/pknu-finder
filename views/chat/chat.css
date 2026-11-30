@@ -20,17 +20,17 @@
 /* 채팅방 버튼에 마우스를 올렸을 때 */
 [class*="st-key-chat_room_"] button:hover {
     background-color: #E2EBFB;
-    border-color: #bfc5cc;
+    border-color: #DCE7F7;
 }
 
 /* 버튼 클릭 시 */
 [class*="st-key-chat_room_"] button:active {
-    background-color: #eef2f6;
+    background-color: #F4F7FB;
 }
 
 /* 키보드로 선택했을 때 */
 [class*="st-key-chat_room_"] button:focus-visible {
-    outline: 2px solid #4a90e2;
+    outline: 2px solid #4280E9;
     outline-offset: 2px;
 }
 
