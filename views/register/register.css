@@ -44,7 +44,7 @@
     background: #F4F7FB;
     border: 2px dashed #AFC8F0;
     border-radius: 16px;
-    min-height: 190px;
+    min-height: 500px;
     cursor: pointer;
     transition: 0.2s ease;
 }
