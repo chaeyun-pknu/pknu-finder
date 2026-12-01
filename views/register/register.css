@@ -17,11 +17,14 @@
 }
 
 .st-key-register_page input:focus,
-.st-key-register_page textarea:focus {
-    border-color: #3168D5 !important;
-    box-shadow: 0 0 0 2px rgba(49,104,213,0.12) !important;
+.st-key-register_page textarea:focus,
+.st-key-register_page [data-baseweb="input"]:focus-within,
+.st-key-register_page [data-baseweb="textarea"]:focus-within,
+.st-key-register_page [data-baseweb="select"]:focus-within > div {
+    border-color: #DFE6F0 !important;
+    box-shadow: none !important;
+    outline: none !important;
 }
-
 /* 입력 항목 라벨 */
 .register-label {
     color: #334155;
