@@ -101,9 +101,3 @@
     }
 }
 
-.st-key-detail_page [data-baseweb="select"]:focus-within,
-.st-key-detail_page [data-baseweb="select"]:focus-within > div {
-    border-color: #DFE6F0 !important;
-    box-shadow: none !important;
-    outline: none !important;
-}
