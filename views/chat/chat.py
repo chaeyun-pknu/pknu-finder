@@ -52,15 +52,22 @@ def get_my_chat_rooms():
 
     response = (
         supabase.table("chat_rooms")
-        .select("*")
+        .select(
+            "id,item_id,created_at,"
+            "lost_items(title),"
+            "chats(message,timestamp)"
+        )
         .or_(
             f"user1_id.eq.{user_id},user2_id.eq.{user_id}"
         )
         .order("created_at", desc=True)
+        .order("timestamp", desc=True, foreign_table="chats")
+        .order("id", desc=True, foreign_table="chats")
+        .limit(1, foreign_table="chats")
         .execute()
     )
 
-    return response.data
+    return response.data or []
 
 # 5. 채팅방 정보 및 메시지 조회
 
@@ -72,8 +79,9 @@ def get_room_info(room_id, supabase=None):
 
     response = (
         supabase.table("chat_rooms")
-        .select("*")
+        .select("item_id,user1_id,user2_id")
         .eq("id", room_id)
+        .limit(1)
         .execute()
     )
 
@@ -114,22 +122,18 @@ def get_or_create_chat_room(item_id, owner_id):
     # 기존 채팅방 확인
     response = (
         supabase.table("chat_rooms")
-        .select("id, user1_id, user2_id")
+        .select("id")
         .eq("item_id", item_id)
         .or_(
-            f"user1_id.eq.{my_id},user2_id.eq.{my_id}"
+            f"and(user1_id.eq.{my_id},user2_id.eq.{owner_id}),"
+            f"and(user1_id.eq.{owner_id},user2_id.eq.{my_id})"
         )
+        .limit(1)
         .execute()
     )
 
-    for room in response.data:
-        participants = {
-            str(room["user1_id"]),
-            str(room["user2_id"])
-        }
-
-        if participants == {my_id, owner_id}:
-            return room["id"]
+    if response.data:
+        return response.data[0]["id"]
 
     # 기존 채팅방이 없으면 새로 생성
     response = (
@@ -159,28 +163,15 @@ def get_room_messages(room_id):
     # 메시지 조회
     response = (
         supabase.table("chats")
-        .select("*")
+        .select("id,user_id,message,timestamp")
         .eq("room_id", room_id)
         .order("timestamp", desc=False)
+        .order("id", desc=False)
         .execute()
     )
 
-    return response.data
+    return response.data or []
 
-def get_last_message(room_id, supabase):
-    response = (
-        supabase.table("chats")
-        .select("message, timestamp")
-        .eq("room_id", room_id)
-        .order("timestamp", desc=True)
-        .limit(1)
-        .execute()
-    )
-
-    if response.data:
-        return response.data[0]
-
-    return None
 
 def get_item_title(item_id):
     supabase = get_supabase_client()
@@ -263,6 +254,7 @@ def submit_chat_message(room_id):
 
 # 7. 채팅 목록 화면
 
+
 def render_chat_list():
     st.title("채팅")
     st.caption("분실물과 습득물에 관한 대화를 확인하세요.")
@@ -274,27 +266,17 @@ def render_chat_list():
         st.info("참여 중인 채팅방이 없습니다.")
         return
 
-    # 클라이언트 한 번 생성하여 재사용
-    supabase = get_supabase_client()
-
     for room in rooms:
         room_id = room["id"]
         item_id = room["item_id"]
 
-        title_response = (
-            supabase.table("lost_items")
-            .select("title")
-            .eq("id", item_id)
-            .execute()
-        )
+        # 관계형 조회로 가져온 게시글 제목
+        item = room.get("lost_items") or {}
+        title = item.get("title") or f"게시글 #{item_id}"
 
-        if title_response.data:
-            title = title_response.data[0]["title"]
-        else:
-            title = f"게시글 #{item_id}"
-
-        # 마지막 메시지 한 개만 조회
-        last_chat = get_last_message(room_id, supabase)
+        # 관계형 조회로 가져온 마지막 메시지
+        chats = room.get("chats") or []
+        last_chat = chats[0] if chats else None
 
         if last_chat:
             message = last_chat["message"]
@@ -316,7 +298,7 @@ def render_chat_list():
         if st.button(
             button_label,
             key=f"chat_room_{room_id}",
-            width = "stretch",
+            width="stretch",
         ):
             st.session_state.selected_room = room_id
             st.session_state.chat_send_error = None
