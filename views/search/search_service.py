@@ -27,11 +27,18 @@ def search_items(
 
     supabase = get_supabase_client()
 
-    # 전체 게시글 조회를 기본으로 하고, 입력된 조건만 적용
-    query = supabase.table("lost_items").select(
-        "*",
-        count="exact"
+    # 검색 결과에 필요한 컬럼과 게시글별 대표 이미지 한 장만 조회
+    query = (
+        supabase.table("lost_items")
+        .select(
+            "id,title,status,category,location,"
+            "lost_date,description,lost_item_images(image_path)",
+            count="exact"
+        )
+        .order("id", foreign_table="lost_item_images")
+        .limit(1, foreign_table="lost_item_images")
     )
+
 
     # 1. 키워드 검색
     if keyword:
@@ -85,6 +92,7 @@ def search_items(
     result = (
         query
         .order("created_at", desc=True)
+        .order("id", desc=True)
         .range(start_index, end_index)
         .execute()
     )

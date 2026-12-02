@@ -7,7 +7,6 @@ from views.common.util import (
     AREA_LOCATIONS,
     ALL_LOCATIONS,
     get_signed_image_url,
-    get_first_item_images,
 )
  
  
@@ -294,17 +293,6 @@ def render_search():
         else:
             supabase = get_supabase_client()
  
-            # 현재 페이지 게시글들의 첫 번째 사진 경로를 한 번에 조회
-            # 결과: {게시글 ID: 이미지 경로}
-            try:
-                image_map = get_first_item_images(
-                    supabase,
-                    [item["id"] for item in results]
-                )
-            except Exception as e:
-                print(f"이미지 경로 조회 오류: {e}")
-                image_map = {}
- 
             # 세로 목록형 게시글 카드
             for item in results:
  
@@ -318,14 +306,18 @@ def render_search():
                     # 게시글 이미지
                     with image_col:
                         try:
-                            image_path = image_map.get(item["id"])
- 
+                            # 관계형 조회 결과에서 대표 이미지 경로 추출
+                            images = item.get("lost_item_images") or []
+                            image_path = (
+                                images[0].get("image_path") if images else None
+                            )
+
                             if image_path:
                                 image_url = get_signed_image_url(
                                     supabase,
                                     image_path
                                 )
- 
+
                                 if image_url:
                                     st.image(
                                         image_url,
@@ -335,7 +327,7 @@ def render_search():
                                     st.caption("이미지 없음")
                             else:
                                 st.caption("등록된 사진이 없습니다.")
- 
+
                         except Exception as e:
                             print(f"이미지 URL 생성 오류: {e}")
                             st.caption("이미지를 불러올 수 없습니다.")
