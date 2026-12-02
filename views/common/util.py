@@ -185,6 +185,53 @@ def get_signed_image_url(supabase, image_path):
     return None
 
 
+def get_signed_image_urls(supabase, image_paths):
+    """여러 이미지의 Signed URL을 한 번에 생성합니다."""
+
+    # 빈 경로 및 중복 경로 제거
+    paths = list(dict.fromkeys(
+        path for path in image_paths if path
+    ))
+
+    if not paths:
+        return {}
+
+    try:
+        response = (
+            supabase.storage
+            .from_(IMAGE_BUCKET)
+            .create_signed_urls(paths, 3600)
+        )
+
+        url_map = {}
+
+        for row in response or []:
+            if row.get("error"):
+                continue
+
+            path = row.get("path")
+            signed_url = (
+                row.get("signedURL")
+                or row.get("signedUrl")
+                or row.get("signed_url")
+            )
+
+            if path and signed_url:
+                url_map[path] = signed_url
+
+        return url_map
+
+    except Exception as e:
+        print(f"이미지 URL 일괄 생성 오류: {e}")
+        return {}
+
+def get_representative_image_path(item):
+    """게시글의 대표 이미지 경로를 반환합니다."""
+
+    images = item.get("lost_item_images") or []
+
+    return images[0].get("image_path") if images else None
+
 # 상세·수정·검색에서 공통으로 사용하는 게시글/이미지 조회
 def get_item_detail(item_id, supabase=None):
     """게시글 ID로 본문 정보 조회"""
@@ -268,6 +315,7 @@ def load_item_page(query, page_key, *, page_size):
         return [], None, True
 
 
+
 def render_paginated_item_cards(
     supabase,
     items,
@@ -281,9 +329,10 @@ def render_paginated_item_cards(
     empty_message,
     description=None,
     bookmark_ids=None,
+    signed_url_map=None,
 ):
-    """조회한 페이지의 카드를 2열로 표시하고 페이지 이동 버튼을 추가합니다."""
-    # item_card도 util의 load_css를 사용하므로 호출 시점에 가져옵니다.
+    """현재 페이지의 게시글 카드와 페이지 이동 버튼을 표시합니다."""
+
     from views.common.item_card import render_item_card
 
     show_bookmark_button = bookmark_ids is not None
@@ -291,7 +340,9 @@ def render_paginated_item_cards(
 
     with st.container(key=section_key, border=True):
         with st.container(
-            horizontal=True, horizontal_alignment="distribute", vertical_alignment="center"
+            horizontal=True,
+            horizontal_alignment="distribute",
+            vertical_alignment="center"
         ):
             st.subheader(title)
 
@@ -299,27 +350,51 @@ def render_paginated_item_cards(
             st.caption(description)
 
         if load_error:
-            st.error("게시글을 불러오지 못했습니다. 다시 시도해 주세요.")
+            st.error(
+                "게시글을 불러오지 못했습니다. 다시 시도해 주세요."
+            )
             return
 
         if not items:
             st.info(empty_message)
             return
 
+        # 외부에서 URL을 전달하지 않은 경우 일괄 생성
+        if signed_url_map is None:
+            image_paths = [
+                get_representative_image_path(item)
+                for item in items
+            ]
+
+            signed_url_map = get_signed_image_urls(
+                supabase,
+                image_paths
+            )
+
+        # 생성한 URL을 각 게시글 카드에 전달
         for start in range(0, len(items), 2):
-            for column, item in zip(st.columns(2), items[start:start + 2]):
-                images = item.get("lost_item_images") or []
+            for column, item in zip(
+                st.columns(2),
+                items[start:start + 2]
+            ):
+                image_path = get_representative_image_path(item)
+
                 with column:
                     render_item_card(
                         supabase=supabase,
                         item=item,
-                        image_path=images[0]["image_path"] if images else None,
+                        image_url=signed_url_map.get(image_path),
                         is_bookmarked=item["id"] in bookmark_ids,
                         show_bookmark_button=show_bookmark_button,
                         key_prefix=section_key,
                     )
 
-        _render_item_page_controls(page_key, section_key, total, page_size)
+        _render_item_page_controls(
+            page_key,
+            section_key,
+            total,
+            page_size
+        )
 
 
 def _render_item_page_controls(page_key, section_key, total, page_size):

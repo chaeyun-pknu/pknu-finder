@@ -3,11 +3,7 @@ from pathlib import Path
  
 from views.search.search_service import search_items
 from DB.database import get_supabase_client
-from views.common.util import (
-    AREA_LOCATIONS,
-    ALL_LOCATIONS,
-    get_signed_image_url,
-)
+from views.common.util import *
  
  
 # ==========================================
@@ -292,6 +288,18 @@ def render_search():
  
         else:
             supabase = get_supabase_client()
+
+            # 현재 검색 페이지의 대표 이미지 경로 수집
+            image_paths = [
+                get_representative_image_path(item)
+                for item in results
+            ]
+
+            # Signed URL 일괄 생성
+            signed_url_map = get_signed_image_urls(
+                supabase,
+                image_paths
+            )
  
             # 세로 목록형 게시글 카드
             for item in results:
@@ -306,30 +314,18 @@ def render_search():
                     # 게시글 이미지
                     with image_col:
                         try:
-                            # 관계형 조회 결과에서 대표 이미지 경로 추출
-                            images = item.get("lost_item_images") or []
-                            image_path = (
-                                images[0].get("image_path") if images else None
-                            )
+                            image_path = get_representative_image_path(item)
+                            image_url = signed_url_map.get(image_path)
 
-                            if image_path:
-                                image_url = get_signed_image_url(
-                                    supabase,
-                                    image_path
-                                )
-
-                                if image_url:
-                                    st.image(
-                                        image_url,
-                                        width=150
-                                    )
-                                else:
-                                    st.caption("이미지 없음")
+                            if image_url:
+                                st.image(image_url, width=150)
+                            elif image_path:
+                                st.caption("이미지를 불러올 수 없습니다.")
                             else:
                                 st.caption("등록된 사진이 없습니다.")
 
                         except Exception as e:
-                            print(f"이미지 URL 생성 오류: {e}")
+                            print(f"이미지 출력 오류: {e}")
                             st.caption("이미지를 불러올 수 없습니다.")
  
                     # 게시글 정보
