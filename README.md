@@ -82,12 +82,7 @@ SUPABASE_ANON_KEY = "<anon 키>"
 SUPABASE_REDIRECT_URL = "http://localhost:8501"
 ```
 
-| 설정값 | 용도 | 확인 위치 |
-|---|---|---|
-| `SUPABASE_URL` | Supabase 프로젝트 주소 | Supabase Dashboard → Project Settings → API |
-| `SUPABASE_SERVICE_ROLE_KEY` | 서버 측 관리자 작업에 사용하는 비밀 키 | Project Settings → API Keys |
-| `SUPABASE_ANON_KEY` | 로그인·회원가입 인증 클라이언트에 사용하는 공개 키 | Project Settings → API Keys |
-| `SUPABASE_REDIRECT_URL` | OAuth 인증 후 앱으로 돌아올 주소 | 로컬 실행 시 `http://localhost:8501` |
+각 값의 의미와 확인 위치는 [DB/database.md의 환경 변수 설명](DB/database.md#8-2-환경-변수-설명)을 참고하세요.
 
 > **보안 주의**
 >
@@ -150,32 +145,14 @@ python -m streamlit run main.py --server.port 8501
 - [DB/database.md](DB/database.md): Supabase 프로젝트, 테이블, RLS, Storage, Authentication 설정
 - [DB/DB_use_guide.md](DB/DB_use_guide.md): Python 코드에서 Supabase DB를 사용하는 방법
 
-### 앱에서 사용하는 주요 테이블
+설정 항목별 자세한 방법은 아래 링크를 참고하세요.
 
-| 테이블 | 용도 |
+| 항목 | 참고 문서 |
 |---|---|
-| `users` | Supabase Auth 사용자와 연결되는 서비스 프로필 및 탈퇴 상태 |
-| `lost_items` | 분실물·습득물 게시글 |
-| `lost_item_images` | 게시글 사진의 Storage 경로 |
-| `bookmarks` | 사용자별 북마크 |
-| `chat_rooms` | 게시글별 사용자 간 채팅방 |
-| `chats` | 채팅 메시지 |
-
-게시글 사진은 데이터베이스에 이미지 파일 자체를 저장하지 않고 Supabase Storage에 업로드합니다. Storage에는 `lost-item-images` Bucket이 필요합니다.
-
-### Authentication 설정
-
-Supabase Dashboard에서 다음 항목을 확인합니다.
-
-1. **Authentication → URL Configuration**
-   - Site URL: `http://localhost:8501`
-   - Redirect URLs: `http://localhost:8501/`
-2. **Authentication → Providers**
-   - Email Provider를 활성화합니다.
-   - Google 또는 GitHub 로그인을 사용할 경우 각 Provider를 활성화하고 OAuth Client 정보도 설정합니다.
-3. 이메일 인증을 사용하는 경우 가입 후 인증 메일 확인이 필요할 수 있습니다. 데모 환경에서 인증 절차를 생략할지는 팀의 보안·운영 정책에 따라 결정하세요.
-
-포트를 변경해 실행한다면 Supabase의 Redirect URLs와 `SUPABASE_REDIRECT_URL`도 동일한 주소로 변경해야 합니다.
+| 테이블 생성 (`users`, `lost_items`, `lost_item_images`, `bookmarks`, `chat_rooms`, `chats`) | [3. 데이터베이스 테이블 생성](DB/database.md#3-데이터베이스-테이블-생성) |
+| RLS 정책 | [5. RLS(Row Level Security) 설정](DB/database.md#5-rlsrow-level-security-설정) |
+| Storage (`lost-item-images` Bucket) | [6. Supabase Storage 설정](DB/database.md#6-supabase-storage-설정) |
+| Authentication (이메일, Google·GitHub OAuth, Redirect URL) | [7. Authentication 설정](DB/database.md#7-authentication-설정) |
 
 ## 문제 해결
 
