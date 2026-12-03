@@ -166,7 +166,7 @@ def show_item_detail(item_id):
                 # 기존 북마크 기능 유지
                 bookmarked = is_bookmarked(item["id"])
                 button_label = (
-                    "❤️ 북마크 해제" if bookmarked else "🤍 북마크"
+                    "💙 북마크 해제" if bookmarked else "🤍 북마크"
                 )
                 if st.button(
                     button_label,
