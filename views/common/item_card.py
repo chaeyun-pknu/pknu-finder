@@ -13,28 +13,6 @@ from views.common.util import *
 # ============================================
 css_path = Path(__file__).parent / "item_card.css"
 
-# ===========================================
-# 게시글 카드 렌더링
-# ===========================================
-def get_item_image_url(supabase, image_path):
-    if not image_path:
-        return None
-
-    try:
-        response = (
-            supabase.storage
-            .from_("lost-item-images")
-            .create_signed_url(image_path, 3600)
-        )
-
-        return (
-            response.get("signedURL")
-            or response.get("signedUrl")
-        )
-
-    except Exception as e:
-        print(f"이미지 로드 오류: {e}")
-        return None
 
 # ===========================================
 # 게시글 날짜 포맷팅
@@ -51,7 +29,7 @@ def format_item_date(value):
 def render_item_card(
     supabase,
     item,
-    image_path=None,
+    image_url=None,
     is_bookmarked=False,
     show_bookmark_button=True,
     key_prefix="item",
@@ -60,7 +38,7 @@ def render_item_card(
     Args:
         supabase: Supabase 클라이언트
         item: 게시글 데이터
-        image_path: 게시글 이미지 경로
+        image_url: 미리 생성된 Signed URL
         is_bookmarked: 현재 사용자의 북마크 여부
         show_bookmark_button: 북마크 버튼 표시 여부
         key_prefix: Streamlit 버튼 및 컨테이너 고유 키 구분
@@ -76,7 +54,6 @@ def render_item_card(
     location = item.get("location")
     lost_date = format_item_date(item.get("lost_date"))
 
-    image_url = get_item_image_url(supabase, image_path)
 
     with st.container(
         key=f"{key_prefix}_item_card_{item_id}",

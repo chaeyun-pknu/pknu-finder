@@ -97,29 +97,3 @@ def is_bookmarked(item_id: int) -> bool:
     except Exception as e:
         print(f"북마크 확인 오류: {e}")
         return False
-
-# ============================================
-# 북마크 목록 조회
-# ============================================
-def get_bookmarks():
-    user_id = get_current_user_id()
-
-    if not user_id:
-        return []
-
-    try:
-        supabase = get_supabase_client()
-
-        response = (
-            supabase.table("bookmarks")
-            .select("*")
-            .eq("user_id", user_id)
-            .order("id", desc=True)
-            .execute()
-        )
-
-        return response.data or []
-
-    except Exception as e:
-        print(f"북마크 목록 조회 오류: {e}")
-        return []

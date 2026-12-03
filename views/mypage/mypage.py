@@ -5,8 +5,7 @@ from html import escape
 
 from DB.database import get_supabase_client, clear_supabase_client
 from views.common.util import *
-from views.mypage.auth import delete_user
-
+from views.mypage.auth import delete_user, get_current_user_profile
 
 # --------------------------------------------------
 # CSS 불러오기
@@ -33,13 +32,6 @@ def format_date(value):
     except Exception:
         return str(value)[:10]
 
-
-def get_current_user(supabase):
-    try:
-        return supabase.auth.get_user().user
-    except Exception:
-        return None
-
 # --------------------------------------------------
 # 마이페이지 메인
 # --------------------------------------------------
@@ -59,13 +51,13 @@ def render_mypage():
             return
 
         supabase = get_supabase_client()
-        auth_user = get_current_user(supabase)
+        auth_profile = get_current_user_profile() or {}
 
         # 사용자 정보 조회
         try:
             response = (
                 supabase.table("users")
-                .select("*")
+                .select("username,created_at")
                 .eq("id", str(user_id))
                 .maybe_single()
                 .execute()
@@ -92,7 +84,7 @@ def render_mypage():
             or "PKNU 사용자"
         )
 
-        email = getattr(auth_user, "email", None) or "-"
+        email = auth_profile.get("email") or "-"
         signup_date = format_date(profile.get("created_at"))
 
         bookmark_page_key = f"mypage_bookmarks_page_{user_id}"
@@ -101,7 +93,7 @@ def render_mypage():
         # 각 목록의 현재 페이지와 대표 사진만 조회합니다.
         bookmark_query = (
             supabase.table("bookmarks")
-            .select(f"id,lost_items!inner({ITEM_CARD_FIELDS})", count="exact")
+            .select(f"lost_items!inner({ITEM_CARD_FIELDS})", count="exact")
             .eq("user_id", str(user_id))
             .order("id", desc=True)
             .order("id", foreign_table="lost_items.lost_item_images")
@@ -124,7 +116,23 @@ def render_mypage():
             signup_date=signup_date,
         )
 
-        bookmarked_items = [row["lost_items"] for row in bookmark_rows]
+        bookmarked_items = [
+            row["lost_items"] for row in bookmark_rows
+            ]
+        # 두 목록의 현재 페이지 이미지 경로를 통합
+        all_items = bookmarked_items + my_items
+
+        image_paths = [
+            get_representative_image_path(item)
+            for item in all_items
+        ]
+
+        # 모든 대표 이미지 URL을 한 번에 생성
+        signed_url_map = get_signed_image_urls(
+            supabase,
+            image_paths
+        )
+
         render_paginated_item_cards(
             supabase,
             bookmarked_items,
@@ -135,7 +143,10 @@ def render_mypage():
             section_key="mypage_bookmarks",
             title="🤍 내가 북마크한 게시글",
             empty_message="아직 북마크한 게시글이 없습니다.",
-            bookmark_ids={item["id"] for item in bookmarked_items},
+            bookmark_ids={
+                item["id"] for item in bookmarked_items
+            },
+            signed_url_map=signed_url_map,
         )
         render_paginated_item_cards(
             supabase,
@@ -147,6 +158,7 @@ def render_mypage():
             section_key="mypage_my_items",
             title="📝 내가 등록한 게시글",
             empty_message="아직 등록한 게시글이 없습니다.",
+            signed_url_map=signed_url_map,
         )
 
         # 회원 탈퇴
