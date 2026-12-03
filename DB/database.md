@@ -122,8 +122,6 @@ CREATE UNIQUE INDEX chat_rooms_unique_conversation
   ON public.chat_rooms (item_id, LEAST(user1_id, user2_id), GREATEST(user1_id, user2_id));
 CREATE UNIQUE INDEX lost_item_images_item_path_unique
   ON public.lost_item_images (lost_item_id, image_path);
-CREATE UNIQUE INDEX lost_items_submission_unique
-  ON public.lost_items (user_id, submission_id);
 CREATE UNIQUE INDEX lost_items_user_submission_unique
   ON public.lost_items (user_id, submission_id);
 CREATE INDEX idx_bookmarks_item_id ON public.bookmarks (item_id);
