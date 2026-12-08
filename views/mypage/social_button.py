@@ -84,7 +84,7 @@ def render_social_login_buttons(
         buttons.append(
             f"""
             <a class="social-login-button google"
-               href="{html.escape(google_url, quote=True)}">
+               href="{html.escape(google_url, quote=True)}" target="_blank" rel="noopener noreferrer">
                 <img
                     src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg"
                     alt="Google"
@@ -98,7 +98,7 @@ def render_social_login_buttons(
         buttons.append(
             f"""
             <a class="social-login-button github"
-               href="{html.escape(github_url, quote=True)}">
+               href="{html.escape(github_url, quote=True)}" target="_blank" rel="noopener noreferrer">
                 <img
                     src="https://cdn.simpleicons.org/github/FFFFFF"
                     alt="GitHub"
