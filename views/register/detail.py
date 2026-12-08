@@ -16,7 +16,10 @@ from views.common.util import (
     get_item_detail,
     get_item_images,
 )
-from views.chat.chat import get_or_create_chat_room
+from views.chat.chat import get_or_create_chat_room, are_chat_users_active
+
+import logging
+logger = logging.getLogger(__name__)
 
 #===============================
 # CSS 불러오기
@@ -237,11 +240,35 @@ def show_item_detail(item_id):
 
             # 채팅 버튼
             with st.container(key="detail_chat_area"):
+
+                # 게시글 작성자의 탈퇴 여부 확인
+                try:
+                    owner_active = are_chat_users_active(
+                        item.get("user_id")
+                    )
+
+                except Exception:
+                    logger.exception(
+                        "게시글 작성자 탈퇴 상태 확인 실패"
+                    )
+                    owner_active = False
+
+                    st.warning(
+                        "작성자의 계정 상태를 확인할 수 없어 채팅이 제한됩니다."
+                    )
+
+                else:
+                    if not owner_active:
+                        st.info(
+                            "탈퇴한 사용자의 게시글에는 채팅을 요청할 수 없습니다."
+                        )
+
                 if st.button(
                     "채팅하기",
                     key=f"detail_chat_{item['id']}",
                     type="primary",
-                    width = "stretch",
+                    width="stretch",
+                    disabled=not owner_active,
                 ):
                     try:
                         room_id = get_or_create_chat_room(

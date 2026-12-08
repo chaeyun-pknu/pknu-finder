@@ -2,10 +2,36 @@ import streamlit as st
 from pathlib import Path
 from datetime import datetime
 from zoneinfo import ZoneInfo
-from DB.database import get_supabase_client
+from DB.database import get_supabase_client, get_supabase_admin_client
 import logging
 
 logger = logging.getLogger(__name__)
+CHAT_UNAVAILABLE_MESSAGE = "탈퇴한 사용자와는 더 이상 채팅할 수 없습니다."
+
+
+def are_chat_users_active(*user_ids):
+    """채팅 참여자의 탈퇴 여부 확인"""
+
+    if not user_ids or any(not user_id for user_id in user_ids):
+        return False
+
+    ids = {str(user_id) for user_id in user_ids}
+
+    response = (
+        get_supabase_admin_client()
+        .table("users")
+        .select("id,is_deleted")
+        .in_("id", sorted(ids))
+        .execute()
+    )
+
+    active_ids = {
+        str(row["id"])
+        for row in (response.data or [])
+        if row.get("is_deleted") is False
+    }
+
+    return active_ids == ids
 
 # 1. CSS 파일 불러오기
 
@@ -119,6 +145,25 @@ def get_or_create_chat_room(item_id, owner_id):
 
     supabase = get_supabase_client()
 
+    # 실제 게시글 작성자인지 확인
+    item_response = (
+        supabase.table("lost_items")
+        .select("user_id")
+        .eq("id", item_id)
+        .limit(1)
+        .execute()
+    )
+
+    if (
+        not item_response.data
+        or str(item_response.data[0].get("user_id")) != owner_id
+    ):
+        raise ValueError("게시글 작성자 정보를 확인할 수 없습니다.")
+
+    # 탈퇴한 사용자가 포함되어 있으면 채팅 요청 차단
+    if not are_chat_users_active(my_id, owner_id):
+        raise ValueError(CHAT_UNAVAILABLE_MESSAGE)
+
     # 기존 채팅방 확인
     response = (
         supabase.table("chat_rooms")
@@ -147,7 +192,6 @@ def get_or_create_chat_room(item_id, owner_id):
     )
 
     return response.data[0]["id"]
-
 
 def get_room_messages(room_id):
 
@@ -204,7 +248,6 @@ def send_message(room_id, message):
     user_id = str(user_id)
     message = message.strip()
 
-    # Supabase 클라이언트 생성
     supabase = get_supabase_client()
 
     # 채팅방 정보 조회
@@ -218,6 +261,13 @@ def send_message(room_id, message):
         receiver_id = room["user2_id"]
     else:
         receiver_id = room["user1_id"]
+
+    # 탈퇴한 참여자가 있는 경우 메시지 전송 차단
+    if not are_chat_users_active(
+        room["user1_id"],
+        room["user2_id"]
+    ):
+        raise ValueError(CHAT_UNAVAILABLE_MESSAGE)
 
     # 메시지 저장
     response = (
@@ -233,7 +283,6 @@ def send_message(room_id, message):
 
     return response.data
 
-
 # 메시지 전송 콜백
 def submit_chat_message(room_id):
     message = st.session_state.get("chat_message_input")
@@ -245,12 +294,14 @@ def submit_chat_message(room_id):
         send_message(room_id, message.strip())
         st.session_state.chat_send_error = None
 
+    except ValueError as exc:
+        st.session_state.chat_send_error = str(exc)
+
     except Exception:
         logger.exception("메시지 전송 실패")
         st.session_state.chat_send_error = (
             "메시지 전송에 실패했습니다. 다시 시도해 주세요."
         )
-
 
 # 7. 채팅 목록 화면
 
@@ -368,19 +419,38 @@ def render_chat_room(room_id):
     st.subheader(f"{item_title}의 채팅방")
     st.divider()
 
-    # 메시지 자동 갱신
+    # 기존 채팅 내역은 유지
     render_messages(room_id)
+
+    # 채팅 참여자의 탈퇴 여부 확인
+    try:
+        can_send = are_chat_users_active(
+            room["user1_id"],
+            room["user2_id"]
+        )
+
+    except Exception:
+        logger.exception("채팅 참여자 탈퇴 상태 확인 실패")
+        can_send = False
+        st.warning(
+            "사용자 상태를 확인할 수 없어 메시지 전송이 제한됩니다."
+        )
+
+    else:
+        if not can_send:
+            st.warning(CHAT_UNAVAILABLE_MESSAGE)
 
     # 메시지 전송 오류 표시
     if st.session_state.get("chat_send_error"):
         st.error(st.session_state.chat_send_error)
 
-    # 메시지 입력창 (하단 고정)
+    # 메시지 입력창
     st.chat_input(
         "메시지를 입력하세요.",
         key="chat_message_input",
         on_submit=submit_chat_message,
         args=(room_id,),
+        disabled=not can_send,
     )
 
 # 9. 채팅 메인 함수
