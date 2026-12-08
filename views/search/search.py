@@ -4,6 +4,7 @@ from pathlib import Path
 from views.search.search_service import search_items
 from DB.database import get_supabase_client
 from views.common.util import *
+from postgrest.exceptions import APIError
  
  
 # ==========================================
@@ -75,6 +76,63 @@ def update_page():
     st.session_state["search_page"] = st.session_state[
         "search_page_selector"
     ]
+
+
+# 이전/다음 버튼 클릭 시 현재 페이지와 라디오 선택값을 함께 갱신
+# (on_click 콜백은 위젯이 생성되기 전에 실행되므로 위젯 키를 바꿔도 안전함)
+def go_to_page(page):
+    st.session_state["search_page"] = page
+    st.session_state["search_page_selector"] = page
+
+
+# ==========================================
+# 현재 페이지 게시글 조회 (범위 보정 포함)
+# ==========================================
+
+def fetch_search_page(request, page):
+    """
+    요청한 페이지의 게시글만 조회합니다.
+    게시글 삭제 등으로 페이지가 범위를 벗어나면
+    마지막 유효 페이지로 보정한 뒤 다시 조회합니다.
+
+    반환값: (게시글 목록, 전체 게시글 수, 실제 조회한 페이지)
+    """
+    requested_page = page = max(1, int(page))
+
+    for _ in range(3):
+        try:
+            results, total_count = search_items(
+                keyword=request["keyword"],
+                search_type=request["type"],
+                category=request["category"],
+                area=request["area"],
+                location=request["location"],
+                start_date=request["start_date"],
+                end_date=request["end_date"],
+                page=page,
+                page_size=PAGE_SIZE
+            )
+        except APIError as exc:
+            # PGRST103: 요청 범위가 전체 개수를 벗어남
+            # 1페이지를 조회해 전체 개수를 다시 확인
+            if exc.code != "PGRST103" or page == 1:
+                raise
+            page = 1
+            continue
+
+        last_page = max(
+            1,
+            (total_count + PAGE_SIZE - 1) // PAGE_SIZE
+        )
+        requested_page = min(requested_page, last_page)
+
+        if page == requested_page:
+            return results, total_count, page
+
+        # 마지막 유효 페이지로 다시 조회
+        page = requested_page
+
+    raise RuntimeError("페이지 조회 중 검색 결과가 계속 변경되었습니다.")
  
  
 # ==========================================
@@ -248,17 +306,15 @@ def render_search():
         current_page = st.session_state["search_page"]
  
         try:
-            results, total_count = search_items(
-                keyword=request["keyword"],
-                search_type=request["type"],
-                category=request["category"],
-                area=request["area"],
-                location=request["location"],
-                start_date=request["start_date"],
-                end_date=request["end_date"],
-                page=current_page,
-                page_size=PAGE_SIZE
+            results, total_count, current_page = fetch_search_page(
+                request,
+                current_page
             )
+ 
+            # 실제 조회한 페이지로 현재 페이지와 라디오 선택값 동기화
+            # (라디오 위젯 생성 전이므로 위젯 키 변경 가능)
+            st.session_state["search_page"] = current_page
+            st.session_state["search_page_selector"] = current_page
  
             st.session_state["search_results"] = results
             st.session_state["search_total_count"] = total_count
@@ -402,26 +458,18 @@ def render_search():
                 range(start_page, end_page + 1)
             )
  
-            # 페이지 선택값이 현재 표시 범위를 벗어나면 보정
-            if (
-                st.session_state.get("search_page_selector")
-                not in page_numbers
-            ):
-                st.session_state["search_page_selector"] = current_page
- 
             pagination_cols = st.columns([1, 1, 3, 1, 1])
  
             # 이전 버튼
             with pagination_cols[1]:
-                if st.button(
+                st.button(
                     "‹ 이전",
                     key="search_previous_page",
                     disabled=current_page <= 1,
-                    use_container_width=True
-                ):
-                    st.session_state["search_page"] = current_page - 1
-                    st.session_state["search_page_selector"] = current_page - 1
-                    st.rerun()
+                    use_container_width=True,
+                    on_click=go_to_page,
+                    args=(current_page - 1,)
+                )
  
             # 페이지 번호: 가운데 열에 배치
             with pagination_cols[2]:
@@ -429,7 +477,6 @@ def render_search():
                     st.radio(
                         "페이지 선택",
                         options=page_numbers,
-                        index=page_numbers.index(current_page),
                         horizontal=True,
                         label_visibility="collapsed",
                         key="search_page_selector",
@@ -438,12 +485,11 @@ def render_search():
  
             # 다음 버튼
             with pagination_cols[3]:
-                if st.button(
+                st.button(
                     "다음 ›",
                     key="search_next_page",
                     disabled=current_page >= total_pages,
-                    use_container_width=True
-                ):
-                    st.session_state["search_page"] = current_page + 1
-                    st.session_state["search_page_selector"] = current_page + 1
-                    st.rerun()
+                    use_container_width=True,
+                    on_click=go_to_page,
+                    args=(current_page + 1,)
+                )
