@@ -216,6 +216,7 @@ pknu-finder/
 │   ├── images/
 │   ├── meetings/
 │   ├── members/
+│   ├── report/                 # 타 팀 기여
 │   └── team-agreement.md
 ├── CONTRIBUTING.md
 ├── CODE_OF_CONDUCT.md
